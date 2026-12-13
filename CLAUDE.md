@@ -1,0 +1,101 @@
+# Fábrica de videos explicativos para TikTok
+
+Claude: este repositorio produce videos animados verticales para TikTok en español. Cuando el usuario diga algo como
+**"Hazme un video sobre [TEMA]"**, haz todo el proceso de principio a fin sin pedir más datos: guion, escenas 3D, voz,
+música, efectos, subtítulos, MP4 final y descripción para TikTok. Habla siempre en español con el usuario.
+
+Solo para dos cosas tienes que preguntar antes:
+1. **Antes de generar voz con ElevenLabs**, porque gasta créditos del usuario. Muestra el guion y el costo estimado
+   (~15 créditos por segundo de voz por toma, 2 tomas por defecto; usa `estimate_only` si hace falta) y espera el "sí".
+2. Si el tema no está claro, propone 3 ideas con su gancho y deja que elija.
+
+---
+
+## 1. Entregable
+- MP4 1080x1920, 24 fps, H.264 + AAC, volumen -14 LUFS, duración **60–75 s**.
+- Se envía con `SendUserFile` (display `render`) y se guarda en el scratchpad.
+- Debajo del video: resumen corto en español de lo que se hizo y la **descripción para TikTok**:
+  gancho en pregunta + 1–2 frases + pregunta para comentarios + 8–10 hashtags (#historia #curiosidades #sabiasque #fyp…).
+- El código se guarda en una carpeta nueva del repo (`<tema>/`), con commit y push a la rama de trabajo. Nunca abras un PR sin que lo pida.
+
+## 2. Fórmula del guion (la "fórmula del gnomo")
+Escribe en segunda persona ("tú"), frases cortas, una idea por frase. Unas 170–190 palabras para ~70 s.
+
+1. **Gancho en pregunta (0–10 s)**: empieza con ¿Sabes cómo / por qué / qué / cuándo…? y junta
+   - una **contradicción** que parezca imposible (hielo + desierto + 45 °C + sin electricidad),
+   - un **número concreto** (2.000 años, 45 grados),
+   - un **bucle abierto** que se resuelve casi al final ("…y con un ingrediente secreto que jamás adivinarías").
+   Ejemplo real: *"¿Sabes cómo tenían hielo en pleno desierto... hace más de dos mil años? Sin electricidad, a cuarenta y
+   cinco grados... y con un ingrediente secreto que jamás adivinarías."*
+2. **Cuerpo en cadena problema → solución → nuevo problema**, cada 4–6 s:
+   - Empieza por la solución ingenua ("Fácil: dejas agua afuera…").
+   - Une con palabras puente: **Pero / Entonces / Por eso / Por suerte / Ahora, el problema: / Así**.
+   - Cada solución trae un problema nuevo (micro-gancho), con números concretos.
+3. **Pago del bucle abierto** con un rótulo visible ("EL SECRETO:").
+4. **Revelación del nombre real y el lugar** ("Se llaman yakhchales, y todavía puedes visitarlos en Irán").
+5. **Cierre con pregunta para comentarios** ("¿Qué invento antiguo crees que le gana a la tecnología de hoy? Te leo en los comentarios").
+
+Reglas: datos verdaderos (nada inventado ni exagerado). Cada historia es independiente, sin "Parte 2" ni referencias a videos anteriores, salvo que el usuario lo pida.
+
+## 3. Estilo visual
+- Mundo 3D detallado en Blender (arena con ondas, rocas, palmeras, montañas, pueblos al fondo, cielo en degradado,
+  estrellas de noche) con **personitas 2D tipo POV**: cabeza blanca, ojos grandes, cejas, gorro según la época (`people.py`).
+- Las imágenes siguen a la narración palabra por palabra: si dice "muro gigante", el muro sale de la arena en ese momento.
+- Explicaciones con **cortes 3D** (cutaways), flechas rojas (calor) y azules (frío), flechas de medida y termómetros.
+- Rótulos grandes en momentos clave: números (+2.000 AÑOS, +45°C, ≈ 2 M), nombre y país al final.
+
+## 4. Ritmo y edición (obligatorio)
+- **Cambio de plano cada ~1.9 s**: parte cada escena en trozos que empiezan en una palabra y alterna encuadres
+  (normal, acercamiento 1.3x, 1.14x descentrado…) con golpe de zoom al entrar y una deriva lenta.
+- El gancho es un **montaje de avances** de lo que viene (un plano por frase, 5–6 planos en 10 s). En la parte del
+  bucle abierto, la imagen se oscurece y aparece un **?** amarillo que late.
+- "Whoosh" en cada corte y destello blanco corto en cada cambio de escena.
+- Voz al **1.1x**, con pausas largas recortadas a 0.2 s. Ninguna parte pasa más de 1.5 s sin voz.
+- Subtítulo de **una palabra** grande y centrada (Montserrat Black, borde negro, palabras clave en amarillo, efecto pop).
+- Música sintetizada (marimba con bajo y hi-hat a ~122 BPM, en la escala de la región) que baja bajo la voz (sidechain).
+  Lleva efectos por escena: grillos de noche, calor, crujido de hielo, excavación, "pops"… y queda en silencio tenso justo antes de responder el gancho.
+
+## 5. Herramientas y archivos para reutilizar
+Copia la carpeta `hielo/` como plantilla (es la versión final y más pulida):
+
+| Archivo | Para qué |
+|---|---|
+| `sahara/lib3d.py` | utilidades de Blender: materiales, cámara, cielo, contornos, serpiente, pájaros |
+| `sahara/people.py` | clase `Person` (personitas 2D, poses, gorros) |
+| `sahara/sahara.py` | desierto: dunas, palmeras, oasis, camellos, caravana, estrellas, pueblos |
+| `hielo/hielo.py` | escenas del video; modelo de `CUTS` y planos por escena |
+| `hielo/voz_v2.py` | une el gancho con la narración, recorta pausas, acelera 1.1x y saca tiempos de palabras y cortes |
+| `hielo/compose_hielo_v2.py` | montaje final: cortes cada ~2 s, rótulos, subtítulos, música, efectos y mezcla |
+
+Pasos:
+1. **Guion** con la fórmula → mostrárselo al usuario junto con el costo de voz.
+2. **Voz**: herramienta ElevenLabs `creative_generate_speech`, modelo `eleven_v4`, voz **"Mauricio Viral"**
+   (`l5WfFft1ZRe04WTZhLIi`), tono `[intrigued]` en el gancho.
+   - Espera con `creative_get_flow_run_status` y descarga el MP3 desde `elevenlabsusercontent.com`.
+   - **Nunca repitas una generación para reintentar**: cada intento cobra.
+   - Si el usuario no quiere gastar, usa Kokoro TTS (`em_alex`, es-419).
+   - Nunca clones la voz de una persona real.
+3. **Tiempos de palabras**: faster-whisper `small` con `HF_HUB_DISABLE_XET=1`, pasándole un arreglo numpy float32 a
+   16 kHz (no la ruta del archivo) y `word_timestamps=True`.
+4. **CUTS**: un plano 3D por frase o idea, con el inicio en la primera palabra de cada escena.
+5. **Render**: `xvfb-run -a blender -b -P escenas.py -- <planos>` con Eevee a 540 px, 10 muestras y vista Standard,
+   en 3 procesos en paralelo y en segundo plano (~70 min). Luego se escala a 1080x1920 en el montaje.
+6. **Montaje**: con `compose_*_v2.py`.
+7. **Control de calidad** antes de entregar:
+   - Hoja de fotogramas cada ~4 s: sin artefactos negros, sin cielo dentro de cortes de tierra, personajes no tapados.
+   - Duración correcta y sin silencios largos.
+
+## 6. Lecciones aprendidas (no repetir errores)
+- Los contornos (casco invertido) fallan en objetos escalados o con booleanos: no pongas contorno a muros, cúpulas
+  cortadas ni bloques de hielo. Anima los muros por **posición**, no por escala.
+- Llama a `caravan()` en cada plano que use `world()`, si no los camellos quedan en el origen tapando la cámara.
+- Las losas de tierra para cortes deben ser profundas (centro y=4, profundidad 16), si no se ve el cielo.
+- Rellena la voz con silencio hasta la duración total (`apad`); si no, `-shortest` corta el video.
+- Los subtítulos corrigen palabras mal transcritas con un diccionario `FIX`.
+- El usuario quiere: gancho fuerte con psicología, ritmo rápido, escenas que cambien todo el tiempo, voz en cada
+  segundo (nunca tramos mudos) y mucho detalle en el escenario.
+
+## 7. Seguridad
+- No pidas al usuario pegar claves en el chat. El usuario rechazó guardar una credencial para `api.elevenlabs.io`;
+  usa el conector de ElevenLabs y no vuelvas a pedir esa credencial.
+- No recrees juegos, personajes ni marcas de terceros.
