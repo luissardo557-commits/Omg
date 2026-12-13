@@ -511,7 +511,7 @@ def B13():
         for i, p in enumerate(people):
             zoff = 3.6 if i % 2 else 0.0; y = -3 + i * 1.6 + t * 0.8
             p.pose(pos=(0, y, deck_z(y, DECK + zoff) + 0.07), yaw=PI, walk=t * 7, amp=0.9, smile=1)
-        u = sm(t / 2.3); cam.location = V(7.5, -6.5, 2.2).lerp(V(8.0, -7.0, 5.8), u); tgt.location = V(0, 0, 3.0).lerp(V(0, 0, 4.6), u)
+        u = sm(t / 2.3); cam.location = V(8.0, -1.5, 3.6).lerp(V(9.0, -2.5, 7.8), u); tgt.location = V(0, 0.5, 3.4).lerp(V(0, 0, 4.8), u)
     return anim
 
 def B14():

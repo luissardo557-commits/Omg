@@ -151,6 +151,9 @@ for i in range(len(WIMG) - 1):
     if WIMG[i + 1][0] - b < 0.35: WIMG[i] = (a, WIMG[i + 1][0], im)
 def tag(img, text, x, y, f, alpha=1.0, col=(255, 255, 255)):
     if alpha <= 0: return
+    sz = f.size
+    while ImageDraw.Draw(img).textlength(text, font=f) + 16 > W - 90 and sz > 30:
+        sz -= 4; f = font(sz)
     ImageDraw.Draw(img).text((x, y), text, font=f, fill=col + (int(255 * alpha),), stroke_width=8, stroke_fill=(0, 0, 0, int(255 * alpha)), anchor='mm')
 def ws(txt, k):
     try: return wstart(txt, *S[k])
