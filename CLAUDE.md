@@ -12,11 +12,33 @@ Solo para dos cosas tienes que preguntar antes:
 ---
 
 ## 1. Entregable
-- MP4 1080x1920, 24 fps, H.264 + AAC, volumen -14 LUFS, duración **60–75 s**.
+- MP4 1080x1920, 24 fps, H.264 + AAC, volumen -14 LUFS, duración **45–60 s** (ver sección 0).
 - Se envía con `SendUserFile` (display `render`) y se guarda en el scratchpad.
 - Debajo del video: resumen corto en español de lo que se hizo y la **descripción para TikTok**:
   gancho en pregunta + 1–2 frases + pregunta para comentarios + 8–10 hashtags (#historia #curiosidades #sabiasque #fyp…).
 - El código se guarda en una carpeta nueva del repo (`<tema>/`), con commit y push a la rama de trabajo. Nunca abras un PR sin que lo pida.
+
+## 0. Reglas de retención (MANDAN sobre todo lo demás; sacadas del video de referencia del usuario, dic. 2026)
+Lo que dice el video: compites contra un pulgar (menos de 2 s por video); el algoritmo se lo enseña a pocos y, si se quedan,
+a miles; lo que más alcance da es que alguien **lo envíe**, y la gente envía lo que **asombra, indigna o asusta**.
+
+**Guion**
+- **Segundo 1 = gancho**: di de qué va y enseña **lo más bestia** (el momento más loco del video, no el contexto).
+  Mejor si toca al espectador: contraste con algo suyo, número concreto, pregunta ("¿Por qué unos shorts llegan a millones… y el tuyo se queda en 200?").
+- **Cada frase responde una pregunta y abre otra.** Nada de contexto o historia de fondo sin una pregunta pendiente.
+  Es "la canción que se corta antes del estribillo": siempre hay algo sin resolver.
+- Usa reencuadres sorprendentes ("no compites contra otros videos, compites contra un pulgar").
+- Mete al menos un momento que **asombre**, uno que **indigne** y uno que **asuste** (son los que se comparten).
+- **Final que enlaza con el principio**: la última frase o imagen empalma con la primera para que el video vuelva a empezar sin notarse.
+- Llamado a **enviar**, no solo a comentar, dirigido a una persona concreta: "Envíaselo a ese amigo que…".
+- Duración **45–60 s** (la referencia dura 48 s). Unas 130–160 palabras, voz rápida y continua, sin pausas.
+
+**Edición**
+- Algo cambia en pantalla **cada 0,5–1 s** (contador que sube, corazones, dedo que desliza, cuenta atrás 1,5→0,1 s…);
+  corte duro de fondo cada 2–4 s.
+- **La imagen ilustra literalmente la palabra que se dice** en ese instante ("pulgar" → sale un dedo; "dos segundos" → cronómetro).
+- Números animados: contadores que suben o bajan en pantalla en vez de rótulos fijos.
+- Subtítulos de 1–3 palabras arriba, con la palabra clave en un recuadro/color.
 
 ## 2. Fórmula del guion (la "fórmula del gnomo")
 Escribe en segunda persona ("tú"), frases cortas, una idea por frase. Unas 170–190 palabras para ~70 s.
