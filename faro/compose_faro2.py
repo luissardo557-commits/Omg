@@ -199,12 +199,12 @@ LBL = [
     ('S11', 'cuatro', lambda u: f'{fmt(int(4800 * u))} TONELADAS', 1380, 100, Y, 0.7),
     ('S12', 'rieles', lambda u: 'RIELES +', 1300, 110, B, 0),
     ('S12', 'jabón', lambda u: 'JABÓN', 1440, 190, (255, 150, 210), 0),
-    ('S13', 'diez', lambda u: f'DÍA 1: {int(10 * u)} PIES', 1380, 110, R, 0.4),
+    ('S13', 'diez', lambda u: f'DÍA 1: {round(10 * u)} PIES', 1380, 110, R, 0.4),
     ('S14', 'veintitrés', lambda u: f'DÍA {1 + int(22 * u)}', 1360, 160, Y, 0.6),
     ('S14', 'kilómetro', lambda u: '≈ 1 KM', 1500, 110, G, 0),
     ('S15', 'cape', lambda u: 'CAPE HATTERAS', 1360, 120, Y, 0),
     ('S15', 'alto', lambda u: 'EL FARO DE LADRILLO MÁS ALTO DE EE. UU.', 1480, 54, WH, 0),
-    ('S16', 'amigo', lambda u: 'ENVÍASELO ➜', 1380, 120, Y, 0),
+    ('S16', 'amigo', lambda u: 'ENVÍASELO A ESE AMIGO', 1380, 120, Y, 0),
 ]
 LT = [(k, ws(w, k), f, y, sz, col, cd) for k, w, f, y, sz, col, cd in LBL]
 
