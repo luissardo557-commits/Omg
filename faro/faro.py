@@ -21,7 +21,7 @@ SHOTS = {'F0': 6.78, 'F1': 2.96, 'F2': 3.52, 'F3': 2.26, 'F4': 2.54, 'F5': 2.96,
 WORKER = dict(shirt='#F07A1A', pants='#2F4A7A', hat='hard', collar='#FFD23F')
 WORKER2 = dict(shirt='#2E86DE', pants='#33333B', hat='hard', collar='#FFD23F')
 GUY = dict(shirt='#E84A5F', pants='#2B2B33')
-FRIEND = dict(shirt='#8E44AD', pants='#2B2B33', hat='cap_usa')
+FRIEND = dict(shirt='#8E44AD', pants='#2B2B33', glasses=True)
 LAND = dict(shirt='#4A4A4A', pants='#2B2B33', mustache=True)
 SAND_Z = 0.0
 
@@ -117,7 +117,8 @@ class Lighthouse:
         tw = link(bpy.data.objects.new('tower', me)); tw.parent = s.body; tw.location = (0, 0, 2.75 + 10.25); me.materials.append(spiral_mat())
         s.tower = tw
         for k in range(6):   # ventanitas
-            prim('cube', (0, -3.0 + k * 0.17, 5 + k * 3.0), rot=(0.06, 0, 0), scale=(0.45, 0.1, 0.8), m=BL, parent=s.body, size=1)
+            z = 5 + k * 3.0; r = 3.2 - (z - 2.75) / 20.5 * 1.15
+            prim('cube', (0, -r + 0.02, z), rot=(0.056, 0, 0), scale=(0.5, 0.12, 0.85), m=mat('#2A2A30', 0.3, key='lhwin'), parent=s.body, size=1)
         prim('cylinder', (0, 0, 23.4), m=BL, parent=s.body, vertices=24, radius=2.9, depth=0.35)
         for k in range(20):
             a = k / 20 * 2 * PI; prim('cylinder', (math.cos(a) * 2.8, math.sin(a) * 2.8, 24.0), m=BL, parent=s.body, vertices=6, radius=0.05, depth=1.0)
