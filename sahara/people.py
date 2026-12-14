@@ -69,6 +69,9 @@ class Person:
             prim('uv_sphere', (0, 0, 0.43), scale=(1, 1, 0.35), m=mat('#D8C49A', 0.8, key='saf'), parent=s.head, segments=16, ring_count=8, radius=0.31)
             prim('cylinder', (0, 0, 0.23), m=mat('#CDB88C', 0.8, key='safb'), parent=s.head, vertices=24, radius=0.52, depth=0.03)
             prim('cylinder', (0, 0, 0.27), m=mat('#6B4A2B', 0.7, key='safband'), parent=s.head, vertices=20, radius=0.315, depth=0.05)
+        elif h == 'hard':
+            outlined(prim('uv_sphere', (0, 0, 0.14), scale=(0.37, 0.37, 0.3), m=mat('#F5C518', 0.35, key='hardhat'), smooth=True, parent=s.head, segments=24, ring_count=12, radius=1), 1.04)
+            prim('cylinder', (0, -0.02, 0.15), m=mat('#E0B010', 0.4, key='hardb'), parent=s.head, vertices=24, radius=0.43, depth=0.03)
         elif h == 'bun':
             hair = mat('#8A4B24', 0.7, key='hair')
             outlined(prim('uv_sphere', (0, 0.04, 0.07), scale=(0.36, 0.35, 0.31), m=hair, smooth=True, parent=s.head, segments=24, ring_count=12, radius=1), 1.04)
