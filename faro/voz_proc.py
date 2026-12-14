@@ -8,11 +8,14 @@ import numpy as np, soundfile as sf
 SRC, SPEED, OUT = sys.argv[1], float(sys.argv[2]), sys.argv[3]
 SR = 44100; MAXP = 0.20; MINP = 0.26
 # escena -> primeras palabras (normalizadas) con las que empieza
-ANCHORS = [('F0', ''), ('F1', 'tu faro esta'), ('F2', 'en mil ochocientos'), ('F3', 'pero cada ano'), ('F4', 'como tu sueldo'),
+import importlib
+G = importlib.import_module(os.environ.get('GUION', 'guion'))
+_ANCHORS = [('F0', ''), ('F1', 'tu faro esta'), ('F2', 'en mil ochocientos'), ('F3', 'pero cada ano'), ('F4', 'como tu sueldo'),
            ('F5', 'y un dia'), ('F6', 'facil pones'), ('F7', 'pero las olas'), ('F8', 'entonces decides'), ('F9', 'pero es de'),
            ('F10', 'como galleta'), ('F11', 'por eso lo'), ('F12', 'y cien gatos'), ('F13', 'eso se llama'), ('F14', 'ahora como'),
            ('F15', 'le pones rieles'), ('F16', 'y para que'), ('F17', 'el primer dia'), ('F18', 'un dia bueno'), ('F19', 'en veintitres dias'),
            ('F20', 'no es cuento'), ('F21', 'etiqueta a ese'), ('F22', 'y si el')]
+ANCHORS = getattr(G, 'ANCHORS', _ANCHORS)
 
 a, sr = sf.read(SRC)
 if a.ndim > 1: a = a.mean(1)
@@ -42,14 +45,14 @@ from faster_whisper import WhisperModel
 os.environ.setdefault('HF_HUB_DISABLE_XET', '1')
 a16 = ss.resample_poly(v, 160, 441).astype(np.float32)
 m = WhisperModel('small', compute_type='int8')
-seg, _ = m.transcribe(a16, language='es', word_timestamps=True, initial_prompt='faro de Cape Hatteras, Carolina del Norte, gatos hidráulicos')
+seg, _ = m.transcribe(a16, language='es', word_timestamps=True, initial_prompt=getattr(G, 'PROMPT', 'faro de Cape Hatteras, Carolina del Norte, gatos hidráulicos'))
 words = [[round(x.start, 3), round(x.end, 3), x.word.strip()] for s in seg for x in s.words]
 json.dump(words, open(OUT + '_words.json', 'w'), ensure_ascii=False)
 
 def norm(w): return re.sub(r'[^a-zñ0-9 ]', '', unicodedata.normalize('NFKD', w.lower()).encode('ascii', 'ignore').decode())
 # alinear el texto exacto del guion con los tiempos de whisper (whisper se equivoca en algunas palabras)
 import difflib
-from guion import FRASES
+FRASES = G.FRASES
 script = ' '.join(FRASES).split()
 wt = [norm(w[2]) for w in words]; st = [norm(w) for w in script]
 T = [None] * len(script)
@@ -67,7 +70,7 @@ words = [[round(float(T[i][0]), 3), round(float(T[i][1]), 3), script[i]] for i i
 json.dump(words, open(OUT + '_words.json', 'w'), ensure_ascii=False)
 print('alineadas', len(known), 'de', len(script))
 toks = [norm(w[2]) for w in words]
-cuts = [['F0', 0.0]]; pos = 0
+cuts = [[ANCHORS[0][0], 0.0]]; pos = 0
 for k, ph in ANCHORS[1:]:
     p = ph.split(); found = None
     for i in range(pos, len(toks) - len(p) + 1):

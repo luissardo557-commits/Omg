@@ -17,7 +17,8 @@ FEND = int(argv[4]) if len(argv) > 4 else 10 ** 6
 PI = math.pi; FPS = 24
 SHOTS = {'F0': 6.78, 'F1': 2.96, 'F2': 3.52, 'F3': 2.26, 'F4': 2.54, 'F5': 2.96, 'F6': 2.14, 'F7': 3.02, 'F8': 2.0, 'F9': 2.94,
          'F10': 1.68, 'F11': 4.46, 'F12': 4.0, 'F13': 2.86, 'F14': 1.34, 'F15': 5.66, 'F16': 4.54, 'F17': 2.4, 'F18': 2.7,
-         'F19': 3.0, 'F20': 4.74, 'F21': 3.98, 'F22': 4.26}
+         'F19': 3.0, 'F20': 4.74, 'F21': 3.98, 'F22': 4.26,
+         'N1': 4.5, 'N2': 3.0, 'N3': 5.8, 'N4': 3.3}
 WORKER = dict(shirt='#F07A1A', pants='#2F4A7A', hat='hard', collar='#FFD23F')
 WORKER2 = dict(shirt='#2E86DE', pants='#33333B', hat='hard', collar='#FFD23F')
 GUY = dict(shirt='#E84A5F', pants='#2B2B33')
@@ -65,9 +66,9 @@ def spiral_mat():
     MATS['spiral'] = m; return m
 
 OCEAN = {}
-def ocean(shore_y=12.0):
+def ocean(shore_y=12.0, col='#1F8FC4'):
     m = bpy.data.materials.new('sea'); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']
-    b.inputs['Base Color'].default_value = (*lin('#1F8FC4'), 1); b.inputs['Roughness'].default_value = 0.1
+    b.inputs['Base Color'].default_value = (*lin(col), 1); b.inputs['Roughness'].default_value = 0.1
     tc = nt.nodes.new('ShaderNodeTexCoord'); mp = nt.nodes.new('ShaderNodeMapping'); nz = nt.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 0.6
     nt.links.new(tc.outputs['Object'], mp.inputs['Vector']); nt.links.new(mp.outputs['Vector'], nz.inputs['Vector'])
     bump = nt.nodes.new('ShaderNodeBump'); bump.inputs['Strength'].default_value = 0.4
@@ -566,6 +567,130 @@ def F22():
         if t < 2.6:
             u = sm(t / 2.6); cam.location = V(30, 20, 14).lerp(V(14, 14, 6), u); tgt.location = V(0, 0, 8).lerp(V(0, 4, 8), u)
         # al final la cámara queda exactamente como en el primer fotograma del gancho
+    return anim
+
+
+# ------------------------------------------------------------------ tomas nuevas (guion v2)
+def ship(parent=None, sunk=False, scale=1.0):
+    e = empty((0, 0, 0), parent); W = mat('#5A3A22' if sunk else '#7A4E2C', 0.8, key='hull' + ('s' if sunk else ''))
+    D = mat('#4A3B2E' if sunk else '#B08A5A', 0.8, key='deck' + ('s' if sunk else ''))
+    prim('uv_sphere', (0, 0, 0), scale=(4.2, 1.3, 1.1), m=W, parent=e, smooth=True, segments=24, ring_count=12, radius=1)
+    prim('cube', (0, 0, 0.55), scale=(7.6, 2.2, 0.12), m=D, parent=e, size=1)
+    prim('cube', (-2.2, 0, 1.1), scale=(1.6, 1.4, 1.0), m=W, parent=e, size=1)
+    for x, h, tilt in ((1.4, 6.0, 0.0), (-0.6, 5.0, 0.0)):
+        if sunk: h *= 0.55; tilt = 0.5
+        prim('cylinder', (x, 0, 0.6 + h / 2), rot=(tilt, 0, 0), m=W, parent=e, vertices=8, radius=0.12, depth=h)
+        if not sunk: prim('cube', (x, 0, 0.9 + h * 0.6), scale=(0.08, 2.4, h * 0.55), m=mat('#EFE6D2', 0.9, key='sail'), parent=e, size=1)
+    e.scale = (scale,) * 3; return e
+
+def N1():
+    """Bajo las olas: barcos hundidos (Cementerio del Atlántico)."""
+    setup(world='#0B3550', strength=0.6, sun_rot=(10, 0, 30), sun_power=1.6, resx=RESX); speed_settings()
+    sc = bpy.context.scene; wn = sc.world.node_tree.nodes; ramp = [n for n in wn if n.type == 'VALTORGB'][0]
+    ramp.color_ramp.elements[0].color = (*lin('#03141F'), 1); ramp.color_ramp.elements[1].color = (*lin('#0E5A7E'), 1)
+    prim('plane', (0, 0, 0), m=mat('#4F6B6A', 0.95, key='seabed'), size=400)
+    r = random.Random(3)
+    for k in range(40):
+        prim('ico_sphere', (r.uniform(-40, 40), r.uniform(-10, 60), 0), scale=(r.uniform(0.6, 2), r.uniform(0.6, 2), r.uniform(0.3, 1)), m=mat('#3E5552', 0.9, key='rock'), subdivisions=1, radius=1)
+    for (x, y, rz, rx) in ((0, 6, 0.4, 0.25), (-13, 22, -0.9, -0.3), (12, 30, 1.9, 0.2), (-4, 44, 0.2, 0.3), (18, 60, -0.5, 0.2)):
+        sh = ship(sunk=True); sh.location = (x, y, 0.7); sh.rotation_euler = (rx, 0.25, rz)
+    for k in range(6):
+        b = prim('cone', (r.uniform(-20, 20), r.uniform(5, 50), 18), rot=(0, 0, 0), m=mat('#BFEFFF', 0.1, emit=0.5, alpha=0.06, key='ray'), vertices=16, radius1=4, radius2=0.6, depth=36)
+        b.rotation_euler = (0.15, 0.1, 0)
+    fish = [prim('cone', (0, 0, 0), rot=(0, PI / 2, 0), scale=(0.3, 0.6, 1), m=mat('#FFB43C', 0.4, key='fish'), vertices=8, radius1=0.4, depth=1.0) for _ in range(14)]
+    fv = [(r.uniform(-12, 12), r.uniform(2, 30), r.uniform(1.5, 6), r.uniform(0, 6)) for _ in fish]
+    bubs = [prim('uv_sphere', (0, 0, 0), m=mat('#E8F8FF', 0.05, alpha=0.4, key='bub'), segments=10, ring_count=6, radius=0.12) for _ in range(20)]
+    bv = [(r.uniform(-3, 3), r.uniform(3, 9), r.uniform(0, 1)) for _ in bubs]
+    cam, tgt = make_cam(24)
+    def anim(t):
+        for f, (x, y, z, ph) in zip(fish, fv): f.location = V(x + t * 2.2 + math.sin(ph) * 2, y, z + 0.3 * math.sin(t * 2 + ph))
+        for b, (x, y, ph) in zip(bubs, bv):
+            u = (t * 0.35 + ph) % 1.0; b.location = V(x, y, 1 + u * 14)
+        u = sm(t / 4.5); cam.location = V(9, -10, 4).lerp(V(5, -6, 3), u); tgt.location = V(0, 12, 1.5).lerp(V(-2, 18, 1.5), u)
+    return anim
+
+def night_world(strength=0.35):
+    setup(world='#10203A', strength=strength, sun_rot=(60, 0, -30), sun_power=0.35, resx=RESX); speed_settings()
+    ramp = [n for n in bpy.context.scene.world.node_tree.nodes if n.type == 'VALTORGB'][0]
+    ramp.color_ramp.elements[0].color = (*lin('#22324A'), 1); ramp.color_ramp.elements[1].color = (*lin('#070C18'), 1)
+    d = [o for o in bpy.data.objects if o.type == 'LIGHT'][0]; d.data.color = (0.6, 0.7, 1.0)
+    return d
+
+def beam_obj():
+    return prim('cone', (0, 0, 0), m=mat('#FFF4B8', 0.1, emit=3.0, alpha=0.3, key='beam'), vertices=16, radius1=0.6, radius2=7, depth=60)
+
+def N2():
+    """Tormenta de noche: un barco lucha contra las olas; el haz del faro al fondo."""
+    night_world(0.3); ocean(-200, '#0E3550')
+    lh = Lighthouse((-22, 95, 0)); glow = plight((-22, 95, 25), 40000, '#FFE9A0', 2)
+    sh = ship(); sh.location = (0, 20, 0)
+    r = random.Random(4)
+    rain = [prim('cube', (0, 0, 0), scale=(0.03, 0.03, 1.2), m=mat('#BFD6FF', 0.2, emit=0.6, alpha=0.5, key='rain'), size=1) for _ in range(90)]
+    rv = [(r.uniform(-14, 14), r.uniform(4, 30), r.uniform(0, 1)) for _ in rain]
+    flash = plight((0, 10, 40), 0, '#DDE8FF', 5)
+    cam, tgt = make_cam(26)
+    def anim(t):
+        sea_set(t * 2, -20, splash=1.0)
+        sh.location = V(0, 20, 0.4 + 1.2 * math.sin(t * 2.6)); sh.rotation_euler = (0.25 * math.sin(t * 2.0), 0.18 * math.sin(t * 1.4 + 1), 0.3)
+        for o, (x, y, ph) in zip(rain, rv):
+            u = (t * 2.2 + ph) % 1.0; o.location = V(x + 2 * u, y, 14 - u * 16); o.rotation_euler = (0, 0.15, 0)
+        flash.data.energy = 40000 if (1.1 < t < 1.18 or 1.26 < t < 1.32) else 0
+        u = sm(t / 3.0); cam.location = V(10, 2, 3.0).lerp(V(8.5, 5, 2.6), u) + shake(t, 1.1, 0.4, 0.15); tgt.location = V(-2, 20, 2.5)
+    return anim
+
+def N3():
+    """1935: el mar llega al faro, lo apagan y lo abandonan."""
+    night_world(0.4); sand(); ocean(5, '#123E5A')
+    lh = Lighthouse(); lamp = MATS['lamp'].node_tree.nodes['Principled BSDF']; glow = plight((0, 0, 24.6), 3000, '#FFE9A0', 1.5)
+    k = Person(dict(shirt='#1B2C4A', pants='#2B2B33', hat='navy', mustache=True))
+    bag = prim('cube', (0, 0, 0), scale=(0.4, 0.18, 0.3), m=mat('#6B4A2B', 0.7, key='bag2'), size=1)
+    cam, tgt = make_cam(26)
+    def anim(t):
+        sea_set(t * 1.3, 5, splash=0.8); lh.set(y=0)
+        off = sm((t - 2.6) / 0.25); flick = 0.0 if t < 2.0 or t > 2.6 else (0.7 if int(t * 14) % 3 == 0 else 0)
+        e = 3.0 * (1 - off) * (1 - flick)
+        lamp.inputs['Emission Strength'].default_value = e * 2; glow.data.energy = 3000 * e / 3
+        wk = max(0.0, t - 3.0)
+        ground(k, 2.0 - wk * 0.3, -6.5 - wk * 1.4, yaw=PI + 0.2, walk=wk * 7, amp=0.7 if wk > 0 else 0, nod=0.35, worry=0.6, armR=(-0.2, 0.1, 0, -0.2))
+        bag.location = k.hand_pos('R') + V(0, 0, -0.15)
+        u = sm(t / 5.8); cam.location = V(14, -22, 4).lerp(V(17, -26, 6), u); tgt.location = V(0, -2, 12).lerp(V(0, -4, 10), u)
+    return anim
+
+def sign(text, parent, z=2.6, col='#FFFFFF'):
+    e = empty((0, 0, z), parent)
+    prim('cube', (0, 0, -0.9), scale=(0.05, 0.05, 1.8), m=mat('#8A6A44', 0.8, key='stick'), parent=e, size=1)
+    prim('cube', (0, 0, 0), scale=(1.45, 0.06, 0.55), m=mat(col, 0.8), parent=e, size=1)
+    cu = bpy.data.curves.new('t', 'FONT'); cu.body = text; cu.align_x = 'CENTER'; cu.align_y = 'CENTER'; cu.size = 0.2; cu.extrude = 0.005
+    o = link(bpy.data.objects.new('t', cu)); o.parent = e; o.location = (0, -0.05, 0); o.rotation_euler = (PI / 2, 0, 0)
+    o.data.materials.append(mat('#C0201A', 0.6, key='signtxt'))
+    return e
+
+def N4():
+    """Juicio: vecinos contra mover el faro; el juez golpea el mazo."""
+    setup(world='#E8D9C0', strength=0.8, sun_rot=(40, 0, 20), sun_power=2.6, resx=RESX); speed_settings()
+    WD = mat('#7A4E2C', 0.6, key='wood'); DK = mat('#4A2E1A', 0.6, key='wooddk')
+    prim('cube', (0, 0, -0.05), scale=(40, 40, 0.1), m=mat('#B98A5A', 0.7, key='floor'), size=1)
+    prim('cube', (0, 7, 5), scale=(40, 0.3, 10), m=mat('#E9DCC4', 0.9, key='cwall'), size=1)
+    for x in (-6, 6): prim('cylinder', (x, 6.6, 5), m=mat('#F4EEE2', 0.6, key='col'), vertices=16, radius=0.5, depth=10)
+    prim('cube', (0, 4.5, 1.1), scale=(6, 1.4, 2.2), m=WD, size=1)
+    prim('cube', (0, 4.5, 2.25), scale=(6.3, 1.6, 0.12), m=DK, size=1)
+    j = Person(dict(shirt='#111114', pants='#111114', glasses=True))
+    gav = empty((0, 0, 0)); prim('cylinder', (0, 0, 0), rot=(0, PI / 2, 0), m=DK, parent=gav, vertices=12, radius=0.12, depth=0.38)
+    prim('cylinder', (0, 0, -0.3), m=DK, parent=gav, vertices=8, radius=0.03, depth=0.6)
+    mini = Lighthouse((1.8, 4.3, 2.32)); mini.root.scale = (0.045,) * 3
+    fits = [dict(shirt='#E84A5F', pants='#2B2B33'), dict(shirt='#3BA55C', pants='#33333B', hat='straw'), dict(shirt='#F0A030', pants='#2B2B33', mustache=True), dict(shirt='#4D96FF', pants='#2B2B33', hat='bun')]
+    ppl = [Person(f) for f in fits]; texts = ['¡NO LO TOQUEN!', '¡SE VA A CAER!', '¡DÉJENLO!', '¡NO!']
+    signs = [sign(tx, p.root, col=c) for tx, p, c in zip(texts, ppl, ['#FFFFFF', '#FFE45C', '#FFFFFF', '#FFE45C'])]
+    cam, tgt = make_cam(28)
+    def anim(t):
+        bang = abs(math.sin(t * 4.2)) if t > 0.6 else 0
+        j.pose(pos=(0, 5.6, 0.9), yaw=0.0, armR=(-1.4 + 0.8 * bang, 0.2, 0, -0.9), worry=0.8, squint=0.5, mouth=0.3)
+        gav.location = j.hand_pos('R') + V(0, 0, 0.05)
+        for i, p in enumerate(ppl):
+            jump = max(0.0, math.sin(t * 6 + i * 1.3)) * 0.25
+            ground(p, -2.4 + i * 1.6, 0.2 + (i % 2) * 0.6, yaw=0.0, worry=1, mouth=0.6 + 0.3 * math.sin(t * 9 + i), armL=(-2.6 + 0.3 * math.sin(t * 6 + i), -0.2, 0, -0.3), wide=0.4)
+            p.root.location.z = jump; signs[i].location = (0.3, 0, 2.0 + 0.1 * math.sin(t * 6 + i))
+        u = sm(t / 3.3); cam.location = V(1.2, -9.0, 2.8).lerp(V(0.6, -7.8, 2.6), u); tgt.location = V(0, 2.5, 2.0)
     return anim
 
 # ------------------------------------------------------------------ render
