@@ -40,6 +40,30 @@ a miles; lo que más alcance da es que alguien **lo envíe**, y la gente envía 
 - Números animados: contadores que suben o bajan en pantalla en vez de rótulos fijos.
 - Subtítulos de 1–3 palabras arriba, con la palabra clave en un recuadro/color.
 
+## 0b. La pregunta abierta (segundo video de referencia: análisis de 750 shorts de 22 canales, dic. 2026; MANDA igual que el 0)
+Idea central: dos shorts del mismo canal, misma animación, mismo tipo de historia: uno 50.000 visitas y otro 1.200.000.
+**La diferencia no es la animación: es cuándo se responde la pregunta que se abre en el primer segundo.**
+En los fracasos la respuesta llega al 4, 6 o 60 % del video; en los virales, en el **último tramo** (el de 85 s la suelta en el segundo 82).
+
+1. **Abre con una acción rara, no con un dato.** Un dato suena a Wikipedia: se entiende y se desliza. Una acción que no se entiende
+   ("un hombre camina hacia alguien armado mientras todos corren al revés"; "alguien ata leña a los cuernos de 2.000 vacas") deja
+   "¿quién es? ¿para qué?". Nada de "hola", "sabías que…" ni contexto: el contexto llega cuando ya lo tienes atrapado.
+   (Esto corrige la sección 2: el gancho ya no empieza con una pregunta-dato tipo "¿Sabes cómo…?", sino con el momento más raro.)
+2. **Pregunta madre abierta hasta el final.** Define UNA pregunta que se responde en el último 10-20 %. Si tienes que responder algo antes,
+   que ya haya otra pregunta abierta y más gorda. En videos explicativos (problema → solución) cada paso responde una pregunta chica,
+   pero la pregunta madre ("¿cómo un rayo de sol enciende mi tele?") solo se cierra en la pieza final.
+3. **Escribe el guion al revés:** primero la última frase (la respuesta que deja con la boca abierta), luego la primera (lo más raro),
+   y lo demás en medio sin destripar el final.
+4. **Pon en juego algo grande hacia el segundo 8** ("si el corte no sana en 10 días, mueren millones"): ya no solo quiere saber qué pasó, hay algo en peligro.
+5. **Un giro cada 10-15 s** que complique las cosas o cambie de golpe, y **nunca un tramo de más de 20 s sin nada nuevo**.
+   Cuando parezca que ya acabó, una última puerta que lleve a la respuesta.
+6. **Antes de escribir, apunta 3 o 4 giros** (momentos en que todo empeora o cambia). Si no los encuentras, esa historia no da para un minuto: busca otra.
+7. **Cronómetro antes de entregar** (se agrega al control de calidad): saca de `_cuts.json` el segundo en que se contesta la pregunta madre
+   y repórtalo como % de la duración. Debe caer en el último 10-20 %. También lista los tramos de más de 20 s sin giro.
+8. Honestidad: no es fórmula mágica (un short con arranque en plena acción y desenlace al final se quedó en 62.000). Es dejar de darle motivos para irse.
+9. El competidor no es solo el canal en español: hay shorts doblados a 20 idiomas. La ventaja es **contar mejor la historia**, no el idioma ni la animación.
+10. Si cabe, el video puede durar hasta ~85 s cuando hay giros suficientes (el viral de referencia dura 85 s); lo normal sigue siendo 45-65 s.
+
 ## 2. Fórmula del guion (la "fórmula del gnomo")
 Escribe en segunda persona ("tú"), frases cortas, una idea por frase. Unas 170–190 palabras para ~70 s.
 
@@ -106,6 +130,7 @@ Pasos:
 7. **Control de calidad** antes de entregar:
    - Hoja de fotogramas cada ~4 s: sin artefactos negros, sin cielo dentro de cortes de tierra, personajes no tapados.
    - Duración correcta y sin silencios largos.
+   - Cronómetro de la pregunta madre (sección 0b): % en que se responde y tramos de más de 20 s sin giro.
 
 ## 6. Lecciones aprendidas (no repetir errores)
 - Los contornos (casco invertido) fallan en objetos escalados o con booleanos: no pongas contorno a muros, cúpulas
