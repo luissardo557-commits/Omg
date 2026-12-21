@@ -1,0 +1,23 @@
+# Guion de "Puentes de raíces vivas" (fórmula: gancho-pregunta + bucle abierto + cadena problema → solución).
+FRASES = [
+    '¿Sabes cómo construir un puente que se vuelve más fuerte cada año?',
+    'Sin cemento, sin clavos, en uno de los lugares más lluviosos del planeta...',
+    'y con un material secreto que todavía está creciendo.',
+    'Vives en las montañas de la India, y un río te corta el camino.',
+    'Fácil: cortas árboles y haces un puente de madera.',
+    'Pero aquí caen más de once mil milímetros de lluvia al año.',
+    'La madera se pudre en pocos años... y las crecidas se la llevan.',
+    'Entonces buscas algo que aguante el agua.',
+    'Por suerte, junto al río crece un árbol, el ficus elástica, que lanza raíces por el aire.',
+    'Ahora, el problema: las raíces caen donde quieren.',
+    'Por eso ahuecas troncos de palmera y los usas como guías para llevarlas al otro lado.',
+    'Pero tardan entre diez y quince años en cruzar.',
+    'Cuando por fin llegan, las amarras... y las raíces se entrelazan y se funden entre sí.',
+    'El secreto: el puente está vivo.',
+    'Cada año sus raíces engordan, y se vuelve más fuerte.',
+    'Algunos aguantan a decenas de personas a la vez, y tienen más de cien años.',
+    'Hasta hay uno de dos pisos.',
+    'Se llaman puentes de raíces vivas, y los construye el pueblo khasi, en Meghalaya, India.',
+    '¿Tendrías paciencia para esperar quince años por un puente?',
+    'Te leo en los comentarios.',
+]
