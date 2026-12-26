@@ -95,5 +95,5 @@ def render_frame_at(t):
     s = scene_at(t)
     t_norm = (t - s["t0"]) / (s["t1"] - s["t0"])
     t_norm = max(0.0, min(1.0, t_norm))
-    frame = s["fn"](t_norm)
+    frame = s["fn"](t_norm, t)
     return frame, s, t_norm

@@ -173,3 +173,68 @@ def render_honduras_table_background(W, H):
     du.radial_glow(img, (int(w * 0.5), table_y - 30), int(w * 0.5), HN_DORADO[:3], intensity=36)
 
     return du.finish(img, W, H)
+
+
+# ---------------------------------------------------------------------------
+# Overlays baratos por frame (sin supersampling, para no afectar rendimiento)
+# ---------------------------------------------------------------------------
+
+_SNOW_CACHE = {}
+_MOTE_CACHE = {}
+
+
+def _snow_particles(W, H, seed, n):
+    key = (seed, n)
+    if key not in _SNOW_CACHE:
+        rnd = random.Random(seed)
+        parts = []
+        for _ in range(n):
+            parts.append(dict(
+                x0=rnd.uniform(0, W), y0=rnd.uniform(-H, H),
+                speed=rnd.uniform(0.025, 0.07) * H,
+                sway=rnd.uniform(6, 22), freq=rnd.uniform(0.15, 0.4),
+                phase=rnd.uniform(0, 6.28), r=rnd.uniform(1.6, 4.2),
+                a=rnd.randint(110, 210),
+            ))
+        _SNOW_CACHE[key] = parts
+    return _SNOW_CACHE[key]
+
+
+def add_snow(frame, W, H, t_abs, seed=1, n=34):
+    """Nieve cayendo suavemente, dibujada directamente a resolución final
+    (barato: sin supersampling ni blur) para usar en cada frame."""
+    draw = ImageDraw.Draw(frame, "RGBA")
+    for p in _snow_particles(W, H, seed, n):
+        y = (p["y0"] + t_abs * p["speed"]) % (H + 40) - 20
+        x = p["x0"] + p["sway"] * math.sin(t_abs * p["freq"] * 2 * math.pi + p["phase"])
+        r = p["r"]
+        draw.ellipse([x - r, y - r, x + r, y + r], fill=(255, 255, 255, p["a"]))
+    return frame
+
+
+def _mote_particles(W, H, seed, n):
+    key = (seed, n)
+    if key not in _MOTE_CACHE:
+        rnd = random.Random(seed)
+        parts = []
+        for _ in range(n):
+            parts.append(dict(
+                x=rnd.uniform(W * 0.1, W * 0.9), y=rnd.uniform(H * 0.3, H * 0.9),
+                speed=rnd.uniform(0.008, 0.02) * H, freq=rnd.uniform(0.1, 0.25),
+                phase=rnd.uniform(0, 6.28), r=rnd.uniform(2.0, 5.0),
+                a=rnd.randint(50, 120),
+            ))
+        _MOTE_CACHE[key] = parts
+    return _MOTE_CACHE[key]
+
+
+def add_warm_motes(frame, W, H, t_abs, seed=2, n=14):
+    """Partículas cálidas (polvo/luz) flotando despacio, para dar vida al
+    ambiente de la cocina en Honduras sin costo de blur por frame."""
+    draw = ImageDraw.Draw(frame, "RGBA")
+    for p in _mote_particles(W, H, seed, n):
+        y = (p["y"] - t_abs * p["speed"]) % H
+        x = p["x"] + 10 * math.sin(t_abs * p["freq"] * 2 * math.pi + p["phase"])
+        r = p["r"]
+        draw.ellipse([x - r, y - r, x + r, y + r], fill=HN_DORADO[:3] + (p["a"],))
+    return frame
